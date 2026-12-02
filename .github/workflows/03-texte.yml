@@ -1,0 +1,58 @@
+# Linux CI — Beispielcode
+# Lizenz: MIT (siehe LICENSE-CODE.txt im Kurs-Repository)
+name: 03 - Texte auswerten
+
+on:
+  workflow_dispatch:
+    inputs:
+      fehlerfall:
+        description: "FATAL-Suche ohne Treffer ausführen"
+        required: true
+        type: boolean
+        default: false
+
+jobs:
+  logs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Anfang und Ende
+        run: |
+          echo "--- erste 3 Zeilen ---"
+          head -n 3 daten/server.log
+          echo "--- letzte 2 Zeilen ---"
+          tail -n 2 daten/server.log
+
+      - name: Zeilen zählen
+        run: wc -l daten/server.log
+
+      - name: Alle Fehler finden
+        run: grep "ERROR" daten/server.log
+
+      - name: Fehler zählen
+        run: grep -c "ERROR" daten/server.log
+
+      - name: Pipe - Fehler sortieren
+        run: grep "ERROR" daten/server.log | sort
+
+      - name: Pipe - Nur die Meldungen der Fehler
+        run: grep "ERROR" daten/server.log | cut -d' ' -f4-
+
+      - name: Aufgaben Lektion 3 (INFO, anna, WARNING/ERROR, letzter Fehler)
+        run: |
+          echo "--- INFO Zeilen zählen ---"
+          grep -c "INFO" daten/server.log
+          echo "--- Zeilen mit anna ---"
+          grep "anna" daten/server.log
+          echo "--- WARNING und ERROR Zeilen ---"
+          grep -E "WARNING|ERROR" daten/server.log
+          echo "--- Anzahl WARNING und ERROR ---"
+          grep -E "WARNING|ERROR" daten/server.log | wc -l
+          echo "--- Zeitlich letzter Fehler ---"
+          grep "ERROR" daten/server.log | tail -n 1
+
+      - name: FATAL-Suche ohne Treffer (absichtlicher Fehler)
+        if: ${{ inputs.fehlerfall }}
+        continue-on-error: true
+        run: grep -c "FATAL" daten/server.log

@@ -16,7 +16,7 @@ jobs:
       - name: Fehler zählen
         id: zaehle
         run: |
-          ANZAHL=$(grep -c ' ERROR ' daten/server.log || true)
+          ANZAHL=$(grep -c ' FATAL ' daten/server.log || true)
           echo "Gefunden: $ANZAHL"
           echo "anzahl=$ANZAHL" >> "$GITHUB_OUTPUT"
 
@@ -32,4 +32,11 @@ jobs:
       - name: Ergebnis ausgeben
         env:
           FEHLER: ${{ needs.zaehlen.outputs.fehler }}
+        run: echo "Der Job zaehlen meldet $FEHLER Fehler"
+
+  abschluss:
+    runs-on: ubuntu-latest
+    needs: [melden, parallel-a]
+    steps:
+      - name: Abschluss ausgeben
         run: echo "Der Job zaehlen meldet $FEHLER Fehler"
